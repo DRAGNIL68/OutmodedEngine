@@ -185,7 +185,7 @@ public class BBModelTemplate implements net.outmoded.outmodedEngine.template.Mod
 
                 JsonNode groupNode = texture_variants.get(name);
                 Iterator<String> iterator1 = groupNode.fieldNames();
-                iterator.forEachRemaining(group -> {
+                iterator1.forEachRemaining(group -> {
                     Co.info("group uuid: "+group);
                     modelDataMap.put(name, group);
                 });

@@ -41,7 +41,7 @@ public final class ModelTemplateManager {
     }
 
     public ConcurrentHashMap<NamespacedKey, ModelTemplate> getAllTemplates(){
-        return new ConcurrentHashMap<NamespacedKey, ModelTemplate>(modelTemplateHashMap);
+        return new ConcurrentHashMap<>(modelTemplateHashMap);
     }
 
 
