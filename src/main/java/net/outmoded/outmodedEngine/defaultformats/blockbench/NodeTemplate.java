@@ -4,8 +4,9 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.Arrays;
+
 // could be turned into a record at some point
-public class NodeTemplate{
+public class NodeTemplate {
 
     private final String name;
     private final String nodeType;

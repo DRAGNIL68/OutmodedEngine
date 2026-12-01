@@ -4,20 +4,19 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.google.common.collect.ImmutableMap;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import net.kyori.adventure.key.Key;
 import net.outmoded.outmodedEngine.Co;
-import net.outmoded.outmodedEngine.packer.ResourcePack;
-import net.outmoded.outmodedEngine.resourcepack.ResourcePackManager;
+import net.outmoded.outmodedEngine.packets.PacketUtils;
 import net.outmoded.outmodedEngine.template.*;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.NonNull;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
 import java.util.Iterator;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -35,7 +34,8 @@ public class BBModelTemplate implements net.outmoded.outmodedEngine.template.Mod
     private final ConcurrentHashMap<String, AnimationTemplate> animationsMap = new ConcurrentHashMap<>();
 
     private final ConcurrentHashMap<String, String> texturesMap = new ConcurrentHashMap<>(); //name:base64
-    private final ConcurrentHashMap<String, String> modelDataMap = new ConcurrentHashMap<>(); //name:string. Stores model data per file as a string
+    private final ConcurrentHashMap<NamespacedKey, String> modelDataMap = new ConcurrentHashMap<>(); // (variant:uuid) : model data
+
 
 
     public BBModelTemplate(String json, NamespacedKey namespacedKey){
@@ -74,7 +74,7 @@ public class BBModelTemplate implements net.outmoded.outmodedEngine.template.Mod
     /**
      * Is an immutable view
      */
-    public @NonNull ImmutableMap<String, String> getModelDataMap(){
+    public @NonNull ImmutableMap<NamespacedKey, String> getModelDataMap(){
         return ImmutableMap.copyOf(modelDataMap);
     }
 
@@ -92,14 +92,12 @@ public class BBModelTemplate implements net.outmoded.outmodedEngine.template.Mod
     // called once to create the template
     private void buildTemplate(String json){
 
-
         JsonNode jsonNode;
         try {
             jsonNode = TemplateUtils.readTree(json);
         } catch (IOException e) {
             throw new RuntimeException("template building error: " + e);
         }
-
 
         {
             // model settings
@@ -176,6 +174,7 @@ public class BBModelTemplate implements net.outmoded.outmodedEngine.template.Mod
         }
 
         {
+
             // variants and model data abd textures
             JsonNode texture_variants = jsonNode.get("texture_variants");
 
@@ -185,9 +184,19 @@ public class BBModelTemplate implements net.outmoded.outmodedEngine.template.Mod
 
                 JsonNode groupNode = texture_variants.get(name);
                 Iterator<String> iterator1 = groupNode.fieldNames();
-                iterator1.forEachRemaining(group -> {
-                    Co.info("group uuid: "+group);
-                    modelDataMap.put(name, group);
+
+                VariantTemplate.Builder builder = new VariantTemplate.Builder();
+
+                iterator1.forEachRemaining(groupUuid -> {
+                    Co.info("group uuid: "+groupUuid);
+                    //"assets/"+namespacedKey.getNamespace()+"/items/"+namespacedKey.getKey()+"/"+key+".json"
+
+                    NamespacedKey variantKey = new NamespacedKey(name, namespacedKey.getKey());
+                    modelDataMap.put(variantKey, groupNode.get(groupUuid).toString());
+
+                    ItemStack itemStack = new ItemStack(Material.PAPER);
+                    itemStack.setData(DataComponentTypes.ITEM_MODEL, Key.key(namespacedKey.getNamespace(), namespacedKey.getKey()+"/"+name));
+                    builder.addNodeVariant(UUID.fromString(groupUuid), PacketUtils.convertItemstack(itemStack));
                 });
 
             });

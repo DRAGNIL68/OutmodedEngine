@@ -41,11 +41,11 @@ public class RPCallback {
 
             model.getModelDataMap().forEach((key, modelData) -> {
                 try (InputStream is = new ByteArrayInputStream(modelData.getBytes(StandardCharsets.UTF_8))) {
-                    resourcePack.writeInputStream("assets/"+namespacedKey.getNamespace()+"/models/"+namespacedKey.getKey()+"/"+key+".json", is);
+                    resourcePack.writeInputStream("assets/"+namespacedKey.getNamespace()+"/models/"+namespacedKey.getKey()+"/"+key.getNamespace()+"/"+key.getKey()+".json", is);
                     GeneratedItemModel itemModel = new GeneratedItemModel(
-                            namespacedKey.getNamespace()+":"+namespacedKey.getKey()+"/"+key+".json",
+                            namespacedKey.getNamespace()+":"+namespacedKey.getKey()+"/"+key.getNamespace()+"/"+key.getKey()+".json",
                             GeneratedItemModel.modelType.generated,
-                            "assets/"+namespacedKey.getNamespace()+"/items/"+namespacedKey.getKey()+"/"+key+".json"
+                            "assets/"+namespacedKey.getNamespace()+"/items/"+namespacedKey.getKey()+"/"+key.getNamespace()+"/"+key.getKey()+".json"
                             );
                     resourcePack.writeJson(itemModel);
                 }

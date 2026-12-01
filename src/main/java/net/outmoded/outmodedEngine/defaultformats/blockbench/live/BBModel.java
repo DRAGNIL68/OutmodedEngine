@@ -7,10 +7,13 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEn
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnEntity;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import net.kyori.adventure.key.Key;
 import net.outmoded.outmodedEngine.Co;
 import net.outmoded.outmodedEngine.Config;
 import net.outmoded.outmodedEngine.defaultformats.blockbench.BBModelTemplate;
 import net.outmoded.outmodedEngine.defaultformats.blockbench.DefaultRenderer;
+import net.outmoded.outmodedEngine.defaultformats.blockbench.NodeTemplate;
 import net.outmoded.outmodedEngine.live.*;
 import net.outmoded.outmodedEngine.packets.PacketBuilder;
 import net.outmoded.outmodedEngine.packets.PacketUtils;
@@ -79,46 +82,15 @@ public class BBModel implements Model{
         }
 
         animations.clear();
-
-        bbTemplate.getNodesMap().forEach((uuid, nodeTemplate) -> {
-
-
-            List<Player> list = new ArrayList<>(Bukkit.getOnlinePlayers());
-
-            int id = PacketUtils.getNextId();
-            WrapperPlayServerSpawnEntity serverSpawnEntity = new PacketBuilder.Entity(EntityTypes.ITEM_DISPLAY)
-                    .entityId(id)
-                    .location(new Vector3d(location.getX(), location.getY(), location.getZ()))
-                    .build();
-
-            Quaternionf qf = nodeTemplate.getLeftRotation();
-            Vector3f f = nodeTemplate.getTranslation();
-            Vector3f scale = nodeTemplate.getScale();
-
-            WrapperPlayServerEntityMetadata wrapperPlayServerEntityMetadata = new PacketBuilder.Update(id)
-                    .itemstack(PacketUtils.convertItemstack(new ItemStack(Material.ACACIA_BOAT)))
-                    .leftRotation(new Quaternion4f(qf.x, qf.y, qf.z, qf.w))
-                    .translation(new com.github.retrooper.packetevents.util.Vector3f(f.x, f.y, f.z))
-                    .scale(new com.github.retrooper.packetevents.util.Vector3f(scale.x, scale.y, scale.z))
-                    .build();
-
-            PacketUtils.sendPacketToPlayers(serverSpawnEntity, list);
-            PacketUtils.sendPacketToPlayers(wrapperPlayServerEntityMetadata, list);
-
-            nodes.put(uuid, new Node(id, uuid));
-        });
     }
-
 
     public void setCurrentVariant(@NotNull String currentVariant) {
         this.currentVariant = currentVariant;
     }
 
-
     public String getCurrentVariant() {
         return currentVariant;
     }
-
 
     public void setLocation(@NotNull Location location) {
         this.location = location.clone();
@@ -149,13 +121,43 @@ public class BBModel implements Model{
         // do stuff
     }
 
-    /**
-     * called before the model is destroyed
-     * deals with clearing entity display packets
-     */
     @Override
     public void spawn(Location location) {
 
+        if (!ModelTemplateManager.getInstance().hasModelTemplate(modelTemplateKey)){
+            throw new IllegalArgumentException("modelTemplate does not exist");
+        }
+        ModelTemplate modelTemplate = ModelTemplateManager.getInstance().getModelTemplate(modelTemplateKey);
+
+        List<Player> list = new ArrayList<>(Bukkit.getOnlinePlayers());
+        modelTemplate.getNodesMap().forEach((uuid, nodeTemplate) -> {
+
+            int id = PacketUtils.getNextId();
+            WrapperPlayServerSpawnEntity serverSpawnEntity = new PacketBuilder.Entity(EntityTypes.ITEM_DISPLAY)
+                    .entityId(id)
+                    .location(new Vector3d(location.getX(), location.getY(), location.getZ()))
+                    .build();
+
+            Quaternionf qf = nodeTemplate.getLeftRotation();
+            Vector3f f = nodeTemplate.getTranslation();
+            Vector3f scale = nodeTemplate.getScale();
+
+            ItemStack itemStack = new ItemStack(Material.PAPER);
+
+            itemStack.setData(DataComponentTypes.ITEM_MODEL, Key.key("outmoded_engine", "test"));
+
+            WrapperPlayServerEntityMetadata wrapperPlayServerEntityMetadata = new PacketBuilder.Update(id)
+                    .itemstack(PacketUtils.convertItemstack(itemStack))
+                    .leftRotation(new Quaternion4f(qf.x, qf.y, qf.z, qf.w))
+                    .translation(new com.github.retrooper.packetevents.util.Vector3f(f.x, f.y, f.z))
+                    .scale(new com.github.retrooper.packetevents.util.Vector3f(scale.x, scale.y, scale.z))
+                    .build();
+
+            PacketUtils.sendPacketToPlayers(serverSpawnEntity, list);
+            PacketUtils.sendPacketToPlayers(wrapperPlayServerEntityMetadata, list);
+
+            nodes.put(uuid, new Node(id, uuid));
+        });
     }
 
     @Override

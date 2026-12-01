@@ -6,6 +6,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 // central store of all packet displays
 // that are operated by the OutmodedEngine
+
+// unused
 public class NodeRegister {
     private final ConcurrentHashMap<UUID, CopyOnWriteArrayList<Node>> register = new ConcurrentHashMap<>();
 
