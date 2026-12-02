@@ -10,7 +10,7 @@ public class VariantTemplate {
     private final ConcurrentHashMap<UUID, ItemStack> variantMap; // node uuid:packet itemstack
 
     private VariantTemplate(Builder builder){
-        this.variantMap = new ConcurrentHashMap<UUID, ItemStack>(builder.variantMap);
+        this.variantMap = new ConcurrentHashMap<>(builder.variantMap);
     }
 
     public Collection<UUID> getNodes(){
@@ -28,6 +28,7 @@ public class VariantTemplate {
 
         public Builder addNodeVariant(UUID nodeUuid, ItemStack itemStack){
             ItemStack stack = itemStack.copy();
+            variantMap.put(nodeUuid, stack);
             return this;
         }
 

@@ -80,88 +80,86 @@ public final class OutmodedEngine extends JavaPlugin {
                 "textures": {
                     "5": "texture1.png"
                 },
-                "data": {
-                    "elements": [
-                        {
-                            "from": [
-                                -1,
+                "elements": [
+                    {
+                        "from": [
+                            -1,
+                            0,
+                            -1
+                        ],
+                        "to": [
+                            1,
+                            2,
+                            1
+                        ],
+                        "rotation": {
+                            "x": 0,
+                            "y": 0,
+                            "z": 0,
+                            "origin": [
                                 0,
-                                -1
-                            ],
-                            "to": [
-                                1,
-                                2,
-                                1
-                            ],
-                            "rotation": {
-                                "x": 0,
-                                "y": 0,
-                                "z": 0,
-                                "origin": [
+                                0,
+                                0
+                            ]
+                        },
+                        "faces": {
+                            "north": {
+                                "uv": [
                                     0,
                                     0,
-                                    0
-                                ]
+                                    2,
+                                    2
+                                ],
+                                "texture": "#5"
                             },
-                            "faces": {
-                                "north": {
-                                    "uv": [
-                                        0,
-                                        0,
-                                        2,
-                                        2
-                                    ],
-                                    "texture": "#5"
-                                },
-                                "east": {
-                                    "uv": [
-                                        0,
-                                        2,
-                                        2,
-                                        4
-                                    ],
-                                    "texture": "#5"
-                                },
-                                "south": {
-                                    "uv": [
-                                        2,
-                                        0,
-                                        4,
-                                        2
-                                    ],
-                                    "texture": "#5"
-                                },
-                                "west": {
-                                    "uv": [
-                                        2,
-                                        2,
-                                        4,
-                                        4
-                                    ],
-                                    "texture": "#5"
-                                },
-                                "up": {
-                                    "uv": [
-                                        0,
-                                        4,
-                                        2,
-                                        6
-                                    ],
-                                    "texture": "#5"
-                                },
-                                "down": {
-                                    "uv": [
-                                        4,
-                                        0,
-                                        6,
-                                        2
-                                    ],
-                                    "texture": "#5"
-                                }
+                            "east": {
+                                "uv": [
+                                    0,
+                                    2,
+                                    2,
+                                    4
+                                ],
+                                "texture": "#5"
+                            },
+                            "south": {
+                                "uv": [
+                                    2,
+                                    0,
+                                    4,
+                                    2
+                                ],
+                                "texture": "#5"
+                            },
+                            "west": {
+                                "uv": [
+                                    2,
+                                    2,
+                                    4,
+                                    4
+                                ],
+                                "texture": "#5"
+                            },
+                            "up": {
+                                "uv": [
+                                    0,
+                                    4,
+                                    2,
+                                    6
+                                ],
+                                "texture": "#5"
+                            },
+                            "down": {
+                                "uv": [
+                                    4,
+                                    0,
+                                    6,
+                                    2
+                                ],
+                                "texture": "#5"
                             }
                         }
-                    ]
-                }
+                    }
+                ]
             }
         },
         "default": {
@@ -174,93 +172,90 @@ public final class OutmodedEngine extends JavaPlugin {
                 "textures": {
                     "5": "texture.png"
                 },
-                "data": {
-                    "elements": [
-                        {
-                            "from": [
-                                -1,
+                "elements": [
+                    {
+                        "from": [
+                            -1,
+                            0,
+                            -1
+                        ],
+                        "to": [
+                            1,
+                            2,
+                            1
+                        ],
+                        "rotation": {
+                            "x": 0,
+                            "y": 0,
+                            "z": 0,
+                            "origin": [
                                 0,
-                                -1
-                            ],
-                            "to": [
-                                1,
-                                2,
-                                1
-                            ],
-                            "rotation": {
-                                "x": 0,
-                                "y": 0,
-                                "z": 0,
-                                "origin": [
+                                0,
+                                0
+                            ]
+                        },
+                        "faces": {
+                            "north": {
+                                "uv": [
                                     0,
                                     0,
-                                    0
-                                ]
+                                    2,
+                                    2
+                                ],
+                                "texture": "#5"
                             },
-                            "faces": {
-                                "north": {
-                                    "uv": [
-                                        0,
-                                        0,
-                                        2,
-                                        2
-                                    ],
-                                    "texture": "#5"
-                                },
-                                "east": {
-                                    "uv": [
-                                        0,
-                                        2,
-                                        2,
-                                        4
-                                    ],
-                                    "texture": "#5"
-                                },
-                                "south": {
-                                    "uv": [
-                                        2,
-                                        0,
-                                        4,
-                                        2
-                                    ],
-                                    "texture": "#5"
-                                },
-                                "west": {
-                                    "uv": [
-                                        2,
-                                        2,
-                                        4,
-                                        4
-                                    ],
-                                    "texture": "#5"
-                                },
-                                "up": {
-                                    "uv": [
-                                        0,
-                                        4,
-                                        2,
-                                        6
-                                    ],
-                                    "texture": "#5"
-                                },
-                                "down": {
-                                    "uv": [
-                                        4,
-                                        0,
-                                        6,
-                                        2
-                                    ],
-                                    "texture": "#5"
-                                }
+                            "east": {
+                                "uv": [
+                                    0,
+                                    2,
+                                    2,
+                                    4
+                                ],
+                                "texture": "#5"
+                            },
+                            "south": {
+                                "uv": [
+                                    2,
+                                    0,
+                                    4,
+                                    2
+                                ],
+                                "texture": "#5"
+                            },
+                            "west": {
+                                "uv": [
+                                    2,
+                                    2,
+                                    4,
+                                    4
+                                ],
+                                "texture": "#5"
+                            },
+                            "up": {
+                                "uv": [
+                                    0,
+                                    4,
+                                    2,
+                                    6
+                                ],
+                                "texture": "#5"
+                            },
+                            "down": {
+                                "uv": [
+                                    4,
+                                    0,
+                                    6,
+                                    2
+                                ],
+                                "texture": "#5"
                             }
                         }
-                    ]
-                }
+                    }
+                ]
             }
         }
     }
-}
-                """;
+}""";
 
         NamespacedKey key = new NamespacedKey("outmoded_engine", "test");
         BBModelTemplate template = new BBModelTemplate(json, key);

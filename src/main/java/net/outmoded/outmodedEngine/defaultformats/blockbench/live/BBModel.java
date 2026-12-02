@@ -14,6 +14,7 @@ import net.outmoded.outmodedEngine.Config;
 import net.outmoded.outmodedEngine.defaultformats.blockbench.BBModelTemplate;
 import net.outmoded.outmodedEngine.defaultformats.blockbench.DefaultRenderer;
 import net.outmoded.outmodedEngine.defaultformats.blockbench.NodeTemplate;
+import net.outmoded.outmodedEngine.defaultformats.blockbench.VariantTemplate;
 import net.outmoded.outmodedEngine.live.*;
 import net.outmoded.outmodedEngine.packets.PacketBuilder;
 import net.outmoded.outmodedEngine.packets.PacketUtils;
@@ -130,6 +131,9 @@ public class BBModel implements Model{
         ModelTemplate modelTemplate = ModelTemplateManager.getInstance().getModelTemplate(modelTemplateKey);
 
         List<Player> list = new ArrayList<>(Bukkit.getOnlinePlayers());
+
+        VariantTemplate variantTemplate = modelTemplate.getVariantsMap().get("default");
+
         modelTemplate.getNodesMap().forEach((uuid, nodeTemplate) -> {
 
             int id = PacketUtils.getNextId();
@@ -142,12 +146,8 @@ public class BBModel implements Model{
             Vector3f f = nodeTemplate.getTranslation();
             Vector3f scale = nodeTemplate.getScale();
 
-            ItemStack itemStack = new ItemStack(Material.PAPER);
-
-            itemStack.setData(DataComponentTypes.ITEM_MODEL, Key.key("outmoded_engine", "test"));
-
             WrapperPlayServerEntityMetadata wrapperPlayServerEntityMetadata = new PacketBuilder.Update(id)
-                    .itemstack(PacketUtils.convertItemstack(itemStack))
+                    .itemstack(variantTemplate.getNodeVariant(uuid))
                     .leftRotation(new Quaternion4f(qf.x, qf.y, qf.z, qf.w))
                     .translation(new com.github.retrooper.packetevents.util.Vector3f(f.x, f.y, f.z))
                     .scale(new com.github.retrooper.packetevents.util.Vector3f(scale.x, scale.y, scale.z))
@@ -158,6 +158,11 @@ public class BBModel implements Model{
 
             nodes.put(uuid, new Node(id, uuid));
         });
+    }
+
+    public void applyVariant(String variant) {
+
+
     }
 
     @Override

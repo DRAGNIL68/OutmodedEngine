@@ -1,8 +1,10 @@
 package net.outmoded.outmodedEngine.resourcepack;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import net.kyori.adventure.resource.ResourcePackCallback;
 import net.outmoded.outmodedEngine.Co;
 import net.outmoded.outmodedEngine.OutmodedEngine;
+import net.outmoded.outmodedEngine.packer.McMeta;
 import net.outmoded.outmodedEngine.packer.ResourcePack;
 
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -31,6 +33,12 @@ public class ResourcePackManager {
         resourcePack.clear(); // I would rather people don't register data to this before me
 
         callbacks.forEach(callback -> { callback.trigger(resourcePack); });
+
+        try {
+            resourcePack.writeJson(new McMeta("outmoded engine", 80));
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
 
         resourcePack.generate(OutmodedEngine.getInstance().getDataFolder()+"/generated.zip", 9, true);
 

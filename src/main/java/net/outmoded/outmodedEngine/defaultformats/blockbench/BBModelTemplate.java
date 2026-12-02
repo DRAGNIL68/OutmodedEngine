@@ -175,7 +175,7 @@ public class BBModelTemplate implements net.outmoded.outmodedEngine.template.Mod
 
         {
 
-            // variants and model data abd textures
+            // variants and model data and textures
             JsonNode texture_variants = jsonNode.get("texture_variants");
 
             Iterator<String> iterator = texture_variants.fieldNames();
@@ -199,6 +199,7 @@ public class BBModelTemplate implements net.outmoded.outmodedEngine.template.Mod
                     builder.addNodeVariant(UUID.fromString(groupUuid), PacketUtils.convertItemstack(itemStack));
                 });
 
+                variantsMap.put(name, builder.build());
             });
         }
 

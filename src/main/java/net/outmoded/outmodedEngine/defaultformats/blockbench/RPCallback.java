@@ -2,6 +2,7 @@ package net.outmoded.outmodedEngine.defaultformats.blockbench;
 
 import net.outmoded.outmodedEngine.Co;
 import net.outmoded.outmodedEngine.packer.GeneratedItemModel;
+import net.outmoded.outmodedEngine.packer.ItemModel;
 import net.outmoded.outmodedEngine.resourcepack.ResourcePackManager;
 import net.outmoded.outmodedEngine.template.ModelTemplate;
 import net.outmoded.outmodedEngine.template.ModelTemplateManager;
@@ -42,11 +43,11 @@ public class RPCallback {
             model.getModelDataMap().forEach((key, modelData) -> {
                 try (InputStream is = new ByteArrayInputStream(modelData.getBytes(StandardCharsets.UTF_8))) {
                     resourcePack.writeInputStream("assets/"+namespacedKey.getNamespace()+"/models/"+namespacedKey.getKey()+"/"+key.getNamespace()+"/"+key.getKey()+".json", is);
-                    GeneratedItemModel itemModel = new GeneratedItemModel(
+
+                    ItemModel itemModel = new ItemModel(
                             namespacedKey.getNamespace()+":"+namespacedKey.getKey()+"/"+key.getNamespace()+"/"+key.getKey()+".json",
-                            GeneratedItemModel.modelType.generated,
                             "assets/"+namespacedKey.getNamespace()+"/items/"+namespacedKey.getKey()+"/"+key.getNamespace()+"/"+key.getKey()+".json"
-                            );
+                    );
                     resourcePack.writeJson(itemModel);
                 }
                 catch (IOException e){
