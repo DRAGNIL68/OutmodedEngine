@@ -10,6 +10,7 @@ import net.outmoded.outmodedEngine.live.Model;
 import net.outmoded.outmodedEngine.live.Node;
 import net.outmoded.outmodedEngine.packets.PacketBuilder;
 import net.outmoded.outmodedEngine.packets.PacketUtils;
+import net.outmoded.outmodedEngine.template.ModelTemplateManager;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -46,6 +47,10 @@ public class DefaultRenderer implements BoneRenderer {
         Quaternionf qf = nodeTemplate.getLeftRotation();
         Vector3f f = nodeTemplate.getTranslation();
         Vector3f scale = nodeTemplate.getScale();
+
+        BBModelTemplate template = (BBModelTemplate) ModelTemplateManager.getInstance().getModelTemplate(model.getTemplateKey());
+
+        VariantTemplate variantTemplate = template.getVariantsMap().get("default");
 
         WrapperPlayServerEntityMetadata wrapperPlayServerEntityMetadata = new PacketBuilder.Update(id)
                 .itemstack(PacketUtils.convertItemstack(new ItemStack(Material.ACACIA_BOAT)))

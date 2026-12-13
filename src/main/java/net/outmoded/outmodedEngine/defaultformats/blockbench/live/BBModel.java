@@ -7,13 +7,9 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEn
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnEntity;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import io.papermc.paper.datacomponent.DataComponentTypes;
-import net.kyori.adventure.key.Key;
 import net.outmoded.outmodedEngine.Co;
-import net.outmoded.outmodedEngine.Config;
+import net.outmoded.outmodedEngine.config.Config;
 import net.outmoded.outmodedEngine.defaultformats.blockbench.BBModelTemplate;
-import net.outmoded.outmodedEngine.defaultformats.blockbench.DefaultRenderer;
-import net.outmoded.outmodedEngine.defaultformats.blockbench.NodeTemplate;
 import net.outmoded.outmodedEngine.defaultformats.blockbench.VariantTemplate;
 import net.outmoded.outmodedEngine.live.*;
 import net.outmoded.outmodedEngine.packets.PacketBuilder;
@@ -22,10 +18,8 @@ import net.outmoded.outmodedEngine.template.ModelTemplate;
 import net.outmoded.outmodedEngine.template.ModelTemplateManager;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -59,7 +53,7 @@ public class BBModel implements Model{
         this.modelTemplateKey = modelTemplate;
         this.location = location;
         this.renderHandler = new RenderHandler();
-        this.renderHandler.addBoneRenderer(new DefaultRenderer());
+//        this.renderHandler.addBoneRenderer(new DefaultRenderer());
 
         if (!ModelTemplateManager.getInstance().hasModelTemplate(modelTemplateKey)){
             throw new IllegalArgumentException("modelTemplate does not exist");

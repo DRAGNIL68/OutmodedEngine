@@ -34,7 +34,6 @@ public class BBModelTemplate implements net.outmoded.outmodedEngine.template.Mod
     private final ConcurrentHashMap<String, AnimationTemplate> animationsMap = new ConcurrentHashMap<>();
 
     private final ConcurrentHashMap<String, String> texturesMap = new ConcurrentHashMap<>(); //name:base64
-    private final ConcurrentHashMap<NamespacedKey, String> modelDataMap = new ConcurrentHashMap<>(); // (variant:uuid) : model data
 
 
 
@@ -74,13 +73,6 @@ public class BBModelTemplate implements net.outmoded.outmodedEngine.template.Mod
     /**
      * Is an immutable view
      */
-    public @NonNull ImmutableMap<NamespacedKey, String> getModelDataMap(){
-        return ImmutableMap.copyOf(modelDataMap);
-    }
-
-    /**
-     * Is an immutable view
-     */
     public @NonNull ImmutableMap<UUID, NodeTemplate> getNodesMap(){
         return ImmutableMap.copyOf(nodesMap);
     }
@@ -91,6 +83,8 @@ public class BBModelTemplate implements net.outmoded.outmodedEngine.template.Mod
 
     // called once to create the template
     private void buildTemplate(String json){
+
+        json = json.replace("{model_name}", namespacedKey.getKey());
 
         JsonNode jsonNode;
         try {
@@ -103,13 +97,13 @@ public class BBModelTemplate implements net.outmoded.outmodedEngine.template.Mod
             // model settings
             JsonNode settings = jsonNode.get("settings");
 
-            String namespacedId = settings.get("namespacedId").asText();
+            String namespace = settings.get("namespace").asText();
             String credit = settings.get("credit").asText();
 
             JsonNode userProperties = settings.get("user_properties"); // <- important
             Co.info("template data");
             Co.warn("settings:");
-            Co.info("namespacedId: "+namespacedId);
+            Co.info("namespace: "+namespace);
             Co.info("credit: "+credit);
 
         }
@@ -192,11 +186,14 @@ public class BBModelTemplate implements net.outmoded.outmodedEngine.template.Mod
                     //"assets/"+namespacedKey.getNamespace()+"/items/"+namespacedKey.getKey()+"/"+key+".json"
 
                     NamespacedKey variantKey = new NamespacedKey(name, namespacedKey.getKey());
-                    modelDataMap.put(variantKey, groupNode.get(groupUuid).toString());
+                    //modelDataMap.put(variantKey, groupNode.get(groupUuid).toString()); bugged
 
                     ItemStack itemStack = new ItemStack(Material.PAPER);
-                    itemStack.setData(DataComponentTypes.ITEM_MODEL, Key.key(namespacedKey.getNamespace(), namespacedKey.getKey()+"/"+name));
-                    builder.addNodeVariant(UUID.fromString(groupUuid), PacketUtils.convertItemstack(itemStack));
+
+                    itemStack.setData(DataComponentTypes.ITEM_MODEL, Key.key(namespacedKey.getNamespace(), namespacedKey.getKey()+"/"+name+"/"+groupUuid));
+                    Co.warn(namespacedKey.getKey()+"/"+name+"/"+groupUuid);
+
+                    builder.addNodeVariant(UUID.fromString(groupUuid), PacketUtils.convertItemstack(itemStack), groupNode.get(groupUuid).toString());
                 });
 
                 variantsMap.put(name, builder.build());

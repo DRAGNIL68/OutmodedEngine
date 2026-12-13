@@ -39,20 +39,25 @@ public class RPCallback {
                     e.printStackTrace();
                 }
             });
+            // key should be the uuid of a group and model data should be its data
+            model.getVariantsMap().forEach((variantName, variantTemplate) -> {
 
-            model.getModelDataMap().forEach((key, modelData) -> {
-                try (InputStream is = new ByteArrayInputStream(modelData.getBytes(StandardCharsets.UTF_8))) {
-                    resourcePack.writeInputStream("assets/"+namespacedKey.getNamespace()+"/models/"+namespacedKey.getKey()+"/"+key.getNamespace()+"/"+key.getKey()+".json", is);
 
-                    ItemModel itemModel = new ItemModel(
-                            namespacedKey.getNamespace()+":"+namespacedKey.getKey()+"/"+key.getNamespace()+"/"+key.getKey()+".json",
-                            "assets/"+namespacedKey.getNamespace()+"/items/"+namespacedKey.getKey()+"/"+key.getNamespace()+"/"+key.getKey()+".json"
-                    );
-                    resourcePack.writeJson(itemModel);
-                }
-                catch (IOException e){
-                    e.printStackTrace();
-                }
+                variantTemplate.getNodeModels().forEach((uuid, modelData) -> {
+                    try (InputStream is = new ByteArrayInputStream(modelData.getBytes(StandardCharsets.UTF_8))) {
+                        resourcePack.writeInputStream("assets/"+namespacedKey.getNamespace()+"/models/"+namespacedKey.getKey()+"/"+variantName+"/"+uuid+".json", is);
+
+                        ItemModel itemModel = new ItemModel(
+                                namespacedKey.getNamespace()+":"+namespacedKey.getKey()+"/"+variantName+"/"+uuid,
+                                "assets/"+namespacedKey.getNamespace()+"/items/"+namespacedKey.getKey()+"/"+variantName+"/"+uuid+".json"
+                        );
+                        resourcePack.writeJson(itemModel);
+                    }
+                    catch (IOException e){
+                        e.printStackTrace();
+                    }
+                });
+
             });
         }));
     };

@@ -1,7 +1,8 @@
-package net.outmoded.outmodedEngine;
+package net.outmoded.outmodedEngine.config;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.outmoded.outmodedEngine.OutmodedEngine;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;

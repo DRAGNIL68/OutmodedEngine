@@ -35,7 +35,7 @@ public class ResourcePackManager {
         callbacks.forEach(callback -> { callback.trigger(resourcePack); });
 
         try {
-            resourcePack.writeJson(new McMeta("outmoded engine", 80));
+            resourcePack.writeJson(new McMeta("outmoded engine", 75));
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
