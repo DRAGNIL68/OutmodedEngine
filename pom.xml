@@ -6,7 +6,7 @@
 
     <groupId>net.outmoded</groupId>
     <artifactId>OutmodedEngine</artifactId>
-    <version>0.1</version>
+    <version>0.2</version>
     <packaging>jar</packaging>
 
     <name>OutmodedEngine</name>

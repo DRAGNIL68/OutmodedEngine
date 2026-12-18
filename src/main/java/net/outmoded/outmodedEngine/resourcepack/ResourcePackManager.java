@@ -41,12 +41,9 @@ public class ResourcePackManager {
             throw new RuntimeException(e);
         }
 
-        resourcePack.generate(OutmodedEngine.getInstance().getDataFolder()+"/generated.zip", 9, true).thenRun(() -> {
-
-            Path path = OutmodedEngine.getInstance().getDataPath().resolve("generated.zip");
-            Co.warn("path.toString(");
-            OutmodedEngine.getPackServer().registerResourcePack("generated", Path.of(OutmodedEngine.getInstance().getDataFolder()+"/generated.zip"), true);
-
+        Path path = OutmodedEngine.getInstance().getDataPath().resolve("output/generated.zip");
+        resourcePack.generate(String.valueOf(path), 9, true).thenRun(() -> {
+            OutmodedEngine.getPackServer().registerResourcePack("generated", path, true);
         });
 
         resourcePack.clear(); // clears data from memory. Can be called early as ResourcePack#generate() makes a snapshot of the data in it.

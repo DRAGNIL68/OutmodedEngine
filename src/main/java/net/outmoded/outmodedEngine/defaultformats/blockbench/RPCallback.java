@@ -30,8 +30,6 @@ public class RPCallback {
 
                 byte[] decodedTexture = Base64.getDecoder().decode(texture);
 
-                Co.warn(key+" : "+texture);
-
                 try (InputStream is = new ByteArrayInputStream(decodedTexture)) {
                     resourcePack.writeInputStream("assets/"+namespacedKey.getNamespace()+"/textures/item/"+namespacedKey.getKey()+"/"+key+".png", is); // key has .png at the end
                 }

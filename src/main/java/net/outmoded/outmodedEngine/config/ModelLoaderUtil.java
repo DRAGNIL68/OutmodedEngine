@@ -51,7 +51,7 @@ public class ModelLoaderUtil {
             BBModelTemplate template = new BBModelTemplate(json, key);
 
             ModelTemplateManager.getInstance().registerModelTemplate(key, template);
-            Co.warn("loaded model: "+path.getFileName().toString());
+            Co.warnD("loaded model: "+path.getFileName().toString());
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

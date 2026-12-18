@@ -63,7 +63,7 @@ public class ResourcePack {
         }
     }
 
-
+    //TODO: replace writePath with Path
     /**
      * generatest the rp
      */

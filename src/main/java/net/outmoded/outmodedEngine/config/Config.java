@@ -27,7 +27,10 @@ public class Config {
 
     private Config(){} // constructor makes it private
 
-    public static void load(){
+    /**
+     * general setup for config and file checking
+     */
+    public static void load(){ // checks for files and generates them if they dont exist
 
         File lang = new File(OutmodedEngine.getInstance().getDataFolder(), "lang.yml");
         configFile = new File(OutmodedEngine.getInstance().getDataFolder(), "config.yml");
@@ -46,7 +49,7 @@ public class Config {
 
             //TODO: update this to new logo
             final Component logo = MiniMessage.miniMessage().deserialize(
-                    "<color:#1235ff>[</color><color:#3daeff>animated-skript</color><color:#1235ff>]</color> "
+                    "<color:#1235ff>[</color><color:#3daeff>OutmodedEngine</color><color:#1235ff>]</color> "
             );
 
             final Component text = MiniMessage.miniMessage().deserialize(
@@ -58,7 +61,7 @@ public class Config {
         }
 
         if (!outputFolder.exists()){
-            boolean b = outputFolder.mkdir();
+            outputFolder.mkdir();
 
         }
 
@@ -105,7 +108,7 @@ public class Config {
     /**
      * loads the lang file
      */
-    public static void loadLang(){
+    public static void loadLang(){ // loads lang keys
 
         configYml = new YamlConfiguration();
 

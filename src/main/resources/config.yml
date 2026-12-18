@@ -1,0 +1,5 @@
+debug: false
+auto_save_timer: 5 # in minutes
+mute_auto_save_timer: false
+generate_resource_pack: true
+self_host_pack: true # only use if you don't have another plugin to host resource packs

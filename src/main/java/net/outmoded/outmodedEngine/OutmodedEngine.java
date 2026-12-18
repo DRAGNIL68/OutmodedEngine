@@ -6,6 +6,7 @@ import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.key.Key;
 import net.outmoded.fastListenerRegistration.ListenerRegister;
+import net.outmoded.outmodedEngine.config.Config;
 import net.outmoded.outmodedEngine.config.ModelLoaderUtil;
 import net.outmoded.outmodedEngine.defaultformats.blockbench.BBModelTemplate;
 import net.outmoded.outmodedEngine.defaultformats.blockbench.RPCallback;
@@ -38,6 +39,9 @@ public final class OutmodedEngine extends JavaPlugin {
     public void onEnable() {
         ListenerRegister.register(this);
         PacketEvents.getAPI().init();
+        // config loading
+        Config.load();
+        Config.loadLang();
 
         resourcePackServer = new ResourcePackServer("http://127.0.0.1", 49155);
         resourcePackServer.startResourcePackServer();
@@ -45,7 +49,7 @@ public final class OutmodedEngine extends JavaPlugin {
         ModelManager.getInstance().init();
         RPCallback.register();
         // ####################################
-        Path path = getDataPath().resolve("models");
+        Path path = getDataPath().resolve("content");
         ModelLoaderUtil.loadModelRecursive(path, 0);
 
         ResourcePackManager.getInstance().generate();
