@@ -125,7 +125,6 @@ public class BBModelTemplate implements net.outmoded.outmodedEngine.template.Mod
             Co.warn("bones");
             for (JsonNode node : structure) { // uuid
 
-
                 String type = node.get("type").asText();
                 String name = node.get("name").asText();
                 UUID uuid = UUID.fromString(node.get("uuid").asText());
@@ -134,7 +133,6 @@ public class BBModelTemplate implements net.outmoded.outmodedEngine.template.Mod
                 Co.info("bone name: "+name);
 
                 JsonNode transform = node.get("transform");
-
 
                 TypeReference<Float[]> jacksonTypeReference = new TypeReference<>() {};
 

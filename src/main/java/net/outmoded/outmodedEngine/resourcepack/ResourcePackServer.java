@@ -9,6 +9,7 @@ import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.resource.ResourcePackInfo;
 import net.kyori.adventure.resource.ResourcePackRequest;
 import net.kyori.adventure.text.Component;
+import net.outmoded.outmodedEngine.Co;
 import net.outmoded.outmodedEngine.OutmodedEngine;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -25,16 +26,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 
 public class ResourcePackServer {
-    protected final static Map<String, ResourcePackData> resourcePacksPaths = new HashMap<>();
+    protected final static Map<String, ResourcePackData> resourcePacksPaths = new ConcurrentHashMap<>();
     private HttpServer server;
     private String ip = "0.0.0.0";
     private String url;
     private int port;
     private boolean isForced = false;
-
 
     public ResourcePackServer(String url, int port){
         this.url = url;
@@ -67,7 +68,6 @@ public class ResourcePackServer {
 
             }
         }
-
 
         final ResourcePackRequest request = ResourcePackRequest.resourcePackRequest()
                 .packs(packs)
@@ -164,8 +164,10 @@ public class ResourcePackServer {
             return;
 
 
-        if (!resourcePackPath.toFile().exists())
+        if (!resourcePackPath.toFile().exists()){
             return;
+        }
+
 
         ResourcePackData resourcePackData = new ResourcePackData(resourcePackId, resourcePackPath, autoLoad);
         resourcePacksPaths.put(resourcePackId, resourcePackData);
@@ -173,12 +175,7 @@ public class ResourcePackServer {
     }
 
     public void deregisterResourcePack(String resourcePackId){
-        if (resourcePacksPaths.containsKey(resourcePackId)){
-            resourcePacksPaths.remove(resourcePackId);
-
-        }
-
-
+        resourcePacksPaths.remove(resourcePackId);
     }
 
     public void removeResourcePackFromPlayer(Player player ,String resourcePackId){
@@ -192,10 +189,7 @@ public class ResourcePackServer {
     }
 
     public boolean hasResourcePack(String resourcePackId){
-        if (resourcePacksPaths.containsKey(resourcePackId))
-            return true;
-
-        return false;
+        return resourcePacksPaths.containsKey(resourcePackId);
     }
 
 
@@ -260,7 +254,7 @@ public class ResourcePackServer {
         }
 
         public String getUrl(){
-            return url+":"+ port+"/"+resourcePacksPaths.get(resourcePackId).path.getFileName();
+            return url+":"+ port+"/"+resourcePacksPaths.get(resourcePackId).path.getFileName(); // TODO ATTACH TO CONFIG
         }
 
         public String getMd5Hash(){

@@ -1,8 +1,11 @@
 package net.outmoded.outmodedEngine.defaultformats.blockbench;
 
+import net.kyori.adventure.text.Component;
 import net.outmoded.fastListenerRegistration.EventListener;
+import net.outmoded.outmodedEngine.OutmodedEngine;
 import net.outmoded.outmodedEngine.defaultformats.blockbench.live.BBModel;
 import net.outmoded.outmodedEngine.live.ModelManager;
+import net.outmoded.outmodedEngine.resourcepack.ResourcePackManager;
 import org.bukkit.NamespacedKey;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -15,10 +18,12 @@ public class TestEvent implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event){
 
-        NamespacedKey templateKey = new NamespacedKey("outmoded_engine", "test");
+        NamespacedKey templateKey = new NamespacedKey("outmoded_engine", "model");
         BBModel bbModel = new BBModel(UUID.randomUUID(), templateKey, event.getPlayer().getLocation());
         bbModel.register();
+
         bbModel.spawn(event.getPlayer().getLocation());
+        OutmodedEngine.getPackServer().applyAllResourcePacksToPlayer(event.getPlayer(), Component.text("accept resource packs"));
     }
 
 }

@@ -5,6 +5,8 @@ import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import net.outmoded.outmodedEngine.Co;
+import net.outmoded.outmodedEngine.OutmodedEngine;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;

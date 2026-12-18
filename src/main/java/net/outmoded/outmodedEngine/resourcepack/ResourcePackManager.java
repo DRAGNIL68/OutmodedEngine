@@ -7,6 +7,7 @@ import net.outmoded.outmodedEngine.OutmodedEngine;
 import net.outmoded.outmodedEngine.packer.McMeta;
 import net.outmoded.outmodedEngine.packer.ResourcePack;
 
+import java.nio.file.Path;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 
@@ -40,9 +41,16 @@ public class ResourcePackManager {
             throw new RuntimeException(e);
         }
 
-        resourcePack.generate(OutmodedEngine.getInstance().getDataFolder()+"/generated.zip", 9, true);
+        resourcePack.generate(OutmodedEngine.getInstance().getDataFolder()+"/generated.zip", 9, true).thenRun(() -> {
+
+            Path path = OutmodedEngine.getInstance().getDataPath().resolve("generated.zip");
+            Co.warn("path.toString(");
+            OutmodedEngine.getPackServer().registerResourcePack("generated", Path.of(OutmodedEngine.getInstance().getDataFolder()+"/generated.zip"), true);
+
+        });
 
         resourcePack.clear(); // clears data from memory. Can be called early as ResourcePack#generate() makes a snapshot of the data in it.
+
     }
 
     /**

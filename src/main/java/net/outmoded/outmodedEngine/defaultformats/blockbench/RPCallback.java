@@ -33,7 +33,7 @@ public class RPCallback {
                 Co.warn(key+" : "+texture);
 
                 try (InputStream is = new ByteArrayInputStream(decodedTexture)) {
-                    resourcePack.writeInputStream("assets/"+namespacedKey.getNamespace()+"/textures/item/"+namespacedKey.getKey()+"/"+key, is); // key has .png at the end
+                    resourcePack.writeInputStream("assets/"+namespacedKey.getNamespace()+"/textures/item/"+namespacedKey.getKey()+"/"+key+".png", is); // key has .png at the end
                 }
                 catch (IOException e){
                     e.printStackTrace();
