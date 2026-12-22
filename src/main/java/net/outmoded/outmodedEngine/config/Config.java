@@ -24,19 +24,17 @@ public class Config {
 
     private static File configFile;
 
-
     private Config(){} // constructor makes it private
 
     /**
      * general setup for config and file checking
      */
-    public static void load(){ // checks for files and generates them if they dont exist
+    public static void load(){ // checks for files and generates them if they don't exist
 
         File lang = new File(OutmodedEngine.getInstance().getDataFolder(), "lang.yml");
         configFile = new File(OutmodedEngine.getInstance().getDataFolder(), "config.yml");
-        File contentsFolder = new File(OutmodedEngine.getInstance().getDataFolder(), "contents");
+        File contentsFolder = new File(OutmodedEngine.getInstance().getDataFolder(), "content");
         File outputFolder = new File(OutmodedEngine.getInstance().getDataFolder(), "output");
-
 
         if (!configFile.exists())
             OutmodedEngine.getInstance().saveResource("config.yml", false);
@@ -45,7 +43,7 @@ public class Config {
             OutmodedEngine.getInstance().saveResource("lang.yml", false);
 
         if (!contentsFolder.exists()){
-            boolean b = contentsFolder.mkdir();
+            contentsFolder.mkdir();
 
             //TODO: update this to new logo
             final Component logo = MiniMessage.miniMessage().deserialize(
@@ -65,11 +63,8 @@ public class Config {
 
         }
 
-
         configYml = new YamlConfiguration();
         configYml.options().parseComments(true);
-
-
 
        try{
            configYml.load(configFile);

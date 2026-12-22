@@ -3,13 +3,11 @@ package net.outmoded.outmodedEngine.database;
 import net.outmoded.outmodedEngine.Co;
 import net.outmoded.outmodedEngine.OutmodedEngine;
 import net.outmoded.outmodedEngine.live.Model;
-import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 
 import java.io.File;
 import java.sql.*;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 // this is a singleton as there is exactly ZERO reason for it not to be
 public class Database {

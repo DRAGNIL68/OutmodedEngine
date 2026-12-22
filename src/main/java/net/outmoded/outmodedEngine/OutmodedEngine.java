@@ -53,10 +53,6 @@ public final class OutmodedEngine extends JavaPlugin {
         ModelLoaderUtil.loadModelRecursive(path, 0);
 
         ResourcePackManager.getInstance().generate();
-//        Registry<ItemType> itemRegistry = RegistryAccess.registryAccess().getRegistry(RegistryKey.ITEM);
-//        ItemType itemType = itemRegistry.get(key);
-//        itemType.
-
     }
 
     @Override

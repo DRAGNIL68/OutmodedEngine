@@ -41,6 +41,7 @@ public class RPCallback {
             model.getVariantsMap().forEach((variantName, variantTemplate) -> {
 
 
+
                 variantTemplate.getNodeModels().forEach((uuid, modelData) -> {
                     try (InputStream is = new ByteArrayInputStream(modelData.getBytes(StandardCharsets.UTF_8))) {
                         resourcePack.writeInputStream("assets/"+namespacedKey.getNamespace()+"/models/"+namespacedKey.getKey()+"/"+variantName+"/"+uuid+".json", is);
