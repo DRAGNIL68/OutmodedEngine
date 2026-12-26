@@ -3,6 +3,7 @@ package net.outmoded.outmodedEngine.database;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Iterator;
+import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class DatabaseManager {
@@ -19,6 +20,16 @@ public class DatabaseManager {
         return DatabaseManager.SingletonHelper.SINGLETON_INSTANCE;
     }
 
+
+    public void addModelData(Database.ModelData modelData){}
+    public void addModelData(Database.ModelData[] modelData){}
+
+    public void removeModelData(Database.ModelData modelData){}
+    public void removeModelData(Database.ModelData[] modelData){}
+
+    public void getModelDataInChunk(Long chunkId){}
+
+    public void getModelData(UUID uuid){}
 
     /**
      * used to register callbacks for model loading
