@@ -1,10 +1,14 @@
 package net.outmoded.outmodedEngine.database;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.Iterator;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class DatabaseManager {
-    CopyOnWriteArrayList<ModelLoadCallback> callbacks = new CopyOnWriteArrayList<>();
+    CopyOnWriteArrayList<ModelLoadCallback> loadCallbacks = new CopyOnWriteArrayList<>();
+    CopyOnWriteArrayList<ModelUnloadCallback> unloadCallbacks = new CopyOnWriteArrayList<>();
+
     private DatabaseManager() {}
 
     private static class SingletonHelper {
@@ -20,16 +24,34 @@ public class DatabaseManager {
      * used to register callbacks for model loading
      * @param callback
      */
-    public void callback(ModelLoadCallback callback){
-        callbacks.add(callback);
+    public void registerCallback(@NotNull ModelUnloadCallback callback){
+        unloadCallbacks.add(callback);
     }
 
-    public void removeCallback(ModelLoadCallback callback){
-        callbacks.remove(callback);
+    public void registerCallback(@NotNull ModelLoadCallback callback){
+        loadCallbacks.add(callback);
     }
 
-    private void triggerListeners(){
-        Iterator<ModelLoadCallback> snapshot = callbacks.iterator();
+    public void removeCallback(@NotNull ModelLoadCallback callback){
+        loadCallbacks.remove(callback);
+    }
+
+    public void removeCallback(@NotNull ModelUnloadCallback callback){
+        unloadCallbacks.remove(callback);
+    }
+
+    private void triggerLoadListeners(){
+        Iterator<ModelLoadCallback> snapshot = loadCallbacks.iterator();
+
+        snapshot.forEachRemaining(callback -> {
+            callback.event(null);
+        });
+    }
+
+
+
+    private void triggerUnloadListeners(){
+        Iterator<ModelUnloadCallback> snapshot = unloadCallbacks.iterator();
 
         snapshot.forEachRemaining(callback -> {
             callback.event(null);
