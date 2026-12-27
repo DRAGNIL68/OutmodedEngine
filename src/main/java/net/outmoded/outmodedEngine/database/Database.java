@@ -1,12 +1,28 @@
 package net.outmoded.outmodedEngine.database;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import net.outmoded.outmodedEngine.Co;
 import net.outmoded.outmodedEngine.OutmodedEngine;
 import net.outmoded.outmodedEngine.live.Model;
+import net.outmoded.outmodedEngine.template.TemplateUtils;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.jetbrains.annotations.NotNull;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.ref.Reference;
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 // this is a singleton as there is exactly ZERO reason for it not to be
@@ -25,7 +41,6 @@ public class Database {
     public static Database getInstance() {
         return Database.SingletonHelper.SINGLETON_INSTANCE;
     }
-
 
     public void load(){
         if (connection != null)
@@ -62,7 +77,7 @@ public class Database {
             final Statement statement = this.connection.createStatement();
             statement.execute("PRAGMA foreign_keys = ON");
 
-            statement.execute("CREATE TABLE IF NOT EXISTS savedata (" +
+            statement.execute("CREATE TABLE IF NOT EXISTS save_data (" +
                     "model_uuid VARCHAR(36) PRIMARY KEY, " +
                     "model_template NOT NULL," +
 
@@ -72,12 +87,59 @@ public class Database {
                     ")");
 
             // Create index for faster lookups
-            statement.execute("CREATE INDEX IF NOT EXISTS chunk_ids ON savedata (chunk_id)");
+            statement.execute("CREATE INDEX IF NOT EXISTS chunk_ids ON save_data (chunk_id)");
 
             statement.close();
 
         } catch (final SQLException ex) {
             Co.sevr("Failed to create tables: " + ex.getMessage());
+        }
+    }
+
+    public List<ModelData> getModelsInChunk(long chunkId) {
+        final List<ModelData> modelClasses = new ArrayList<>();
+
+        try {
+            String sql = "SELECT * FROM save_data WHERE chunk_id = ?";
+
+            final PreparedStatement statement = this.connection.prepareStatement(sql);
+
+            statement.setLong(1, chunkId);
+
+            final ResultSet resultSet = statement.executeQuery();
+
+            while (resultSet.next())
+                modelClasses.add(ModelData.fromDatabase(resultSet));
+
+            resultSet.close();
+            statement.close();
+
+        } catch (final SQLException ex) {
+            ex.printStackTrace();
+        }
+
+        return modelClasses;
+    }
+
+    public boolean removeModel(UUID modelUuid) {
+        synchronized (this.connection) {
+            try {
+
+                final PreparedStatement statement = this.connection.prepareStatement(
+                        "DELETE FROM save_data WHERE model_uuid = ?");
+
+                statement.setString(1, modelUuid.toString()); // Bind the UUID parameter
+
+                final int rows = statement.executeUpdate();
+                statement.close();
+
+                return rows > 0;
+
+            } catch (final SQLException ex) {
+                ex.printStackTrace();
+
+                return false;
+            }
         }
     }
 
@@ -96,13 +158,10 @@ public class Database {
                 Co.sevr("sql error "+ex.getSQLState());
             }
         }
-
     }
 
     public boolean addModel(ModelData modelData) {
         synchronized (syncLock) {
-            if (!modelData.isPersistent())
-                return false;
 
             try {
                 //removeModel(modelClass.uuid);
@@ -114,38 +173,70 @@ public class Database {
 
                 statement.setString(1, modelData.uuid().toString());
                 statement.setString(2, modelData.getTemplateKey().toString());
-                statement.setString(3, "chunk_id");
-                statement.setString(4, "location");
-
+                statement.setLong(3, modelData.getChunkId());
+                statement.setString(4, TemplateUtils.mapper().writeValueAsString(modelData.location));
 
                 final int rows = statement.executeUpdate();
                 statement.close();
                 return rows > 0;
 
-
             } catch (final SQLException ex) {
                 ex.printStackTrace();
 
                 return false;
+            } catch (JsonProcessingException e) {
+                throw new RuntimeException(e);
             }
         }
     }
+
     //TODO needs work
     public static class ModelData{
+        private UUID uuid;
+        private NamespacedKey templateKey;
+        private ImmutableLocation location;
+        private long chunkId;
+        //private String userData;
 
-        public static ModelData fromDatabase(){
+        private ModelData(){}
+
+        public static ModelData fromDatabase(ResultSet row) throws SQLException {
+            ModelData modelData = new ModelData();
+
+            modelData.uuid = UUID.fromString(row.getString("model_uuid"));
+            modelData.templateKey = NamespacedKey.fromString(row.getString("model_template"));
+
+            try {
+                // should never trigger error
+                modelData.location = TemplateUtils.mapper().readValue(row.getString("location"), ImmutableLocation.class);
+            } catch (JsonProcessingException e) {
+                throw new RuntimeException(e);
+            }
+
+            modelData.chunkId = row.getLong("chunk_id");
+
             return null;
         }
 
-        public static ModelData toModelData(Model model){
-            return null;
+        public static ModelData toModelData(@NotNull("passed model is null") Model model){
+            ModelData data = new ModelData();
+
+            data.uuid = model.getUuid();
+            data.templateKey = model.getTemplateKey();
+            data.location = new ImmutableLocation(model.getLocation());
+            data.chunkId = model.getLocation().getChunk().getChunkKey();
+
+            return data;
         }
 
-        private ModelData(Model model){}
+        public UUID uuid(){ return uuid; }
 
-        public boolean isPersistent(){ return true; }
-        public UUID uuid(){ return null; }
-        public NamespacedKey getTemplateKey(){ return null; }
+        public NamespacedKey getTemplateKey(){ return templateKey; }
 
+        public ImmutableLocation getLocation(){ return location; }
+
+        public long getChunkId() { return chunkId; }
     }
+
+
 }
