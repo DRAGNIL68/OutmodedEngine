@@ -25,5 +25,4 @@ public class TestEvent implements Listener {
         bbModel.spawn(event.getPlayer().getLocation());
         OutmodedEngine.getPackServer().applyAllResourcePacksToPlayer(event.getPlayer(), Component.text("accept resource packs"));
     }
-
 }

@@ -7,10 +7,7 @@ import net.outmoded.outmodedEngine.Co;
 import net.outmoded.outmodedEngine.OutmodedEngine;
 import net.outmoded.outmodedEngine.live.Model;
 import net.outmoded.outmodedEngine.template.TemplateUtils;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
-import org.bukkit.World;
+import org.bukkit.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.jetbrains.annotations.NotNull;
@@ -81,7 +78,7 @@ public class Database {
                     "model_uuid VARCHAR(36) PRIMARY KEY, " +
                     "model_template NOT NULL," +
 
-                    "chunk_id NOT NULL," +
+                    "chunk_id NOT NULL," + // world uuid+chunkID
                     "location NOT NULL," +
                     "dataholder" +
                     ")");
@@ -96,7 +93,7 @@ public class Database {
         }
     }
 
-    public List<ModelData> getModelsInChunk(long chunkId) {
+    public List<ModelData> getModelsInChunk(String chunkId) {
         final List<ModelData> modelClasses = new ArrayList<>();
 
         try {
@@ -104,7 +101,7 @@ public class Database {
 
             final PreparedStatement statement = this.connection.prepareStatement(sql);
 
-            statement.setLong(1, chunkId);
+            statement.setString(1, chunkId);
 
             final ResultSet resultSet = statement.executeQuery();
 
@@ -164,16 +161,12 @@ public class Database {
         synchronized (syncLock) {
 
             try {
-                //removeModel(modelClass.uuid);
-                //Location location = modelClass.getOriginLocation();
-                //String chunk_id = location.getWorld().getName()+"|x-"+location.getChunk().getX()+"|z-"+location.getChunk().getZ();
-
                 final PreparedStatement statement = this.connection.prepareStatement(
-                        "INSERT INTO save_data (model_uuid, model_template, chunk_id, location, dataholder) VALUES (?, ?, ?, ?, ?)");
+                        "INSERT INTO save_data (model_uuid, model_template, chunk_id, location, data_holder) VALUES (?, ?, ?, ?, ?)");
 
                 statement.setString(1, modelData.uuid().toString());
                 statement.setString(2, modelData.getTemplateKey().toString());
-                statement.setLong(3, modelData.getChunkId());
+                statement.setString(3, modelData.getChunkId());
                 statement.setString(4, TemplateUtils.mapper().writeValueAsString(modelData.location));
 
                 final int rows = statement.executeUpdate();
@@ -195,8 +188,8 @@ public class Database {
         private UUID uuid;
         private NamespacedKey templateKey;
         private ImmutableLocation location;
-        private long chunkId;
-        //private String userData;
+        private String chunkId;
+        private String dataHolder;
 
         private ModelData(){}
 
@@ -213,7 +206,8 @@ public class Database {
                 throw new RuntimeException(e);
             }
 
-            modelData.chunkId = row.getLong("chunk_id");
+            modelData.chunkId = row.getString("chunk_id");
+            modelData.dataHolder = row.getString("data_holder"); // json to be used as you see fit
 
             return null;
         }
@@ -221,10 +215,12 @@ public class Database {
         public static ModelData toModelData(@NotNull("passed model is null") Model model){
             ModelData data = new ModelData();
 
+            Chunk chunk = model.getLocation().getChunk();
+
             data.uuid = model.getUuid();
             data.templateKey = model.getTemplateKey();
             data.location = new ImmutableLocation(model.getLocation());
-            data.chunkId = model.getLocation().getChunk().getChunkKey();
+            data.chunkId = chunk.getWorld().getUID()+":"+chunk.getChunkKey();
 
             return data;
         }
@@ -235,7 +231,9 @@ public class Database {
 
         public ImmutableLocation getLocation(){ return location; }
 
-        public long getChunkId() { return chunkId; }
+        public String getChunkId() {
+            return chunkId;
+        }
     }
 
 

@@ -116,6 +116,9 @@ public class BBModel implements Model{
         // do stuff
     }
 
+    /*
+    spawns the models visuals in game
+     */
     @Override
     public void spawn(Location location) {
 

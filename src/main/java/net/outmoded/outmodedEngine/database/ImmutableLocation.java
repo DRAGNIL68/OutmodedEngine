@@ -7,9 +7,10 @@ import org.bukkit.Location;
 import org.bukkit.World;
 
 import java.io.Serializable;
+import java.util.UUID;
 
 public class ImmutableLocation implements Serializable {
-    public final String worldName;
+    public final UUID worldUuid;
     public final double x;
     public final double y;
     public final double z;
@@ -18,14 +19,14 @@ public class ImmutableLocation implements Serializable {
 
     @JsonCreator
     public ImmutableLocation(
-        @JsonProperty("worldName") String worldName,
+        @JsonProperty("worldName") UUID worldUuid,
         @JsonProperty("x") double x,
         @JsonProperty("y") double y,
         @JsonProperty("z") double z,
         @JsonProperty("pitch") float pitch,
         @JsonProperty("yaw") float yaw) {
 
-        this.worldName = worldName;
+        this.worldUuid = worldUuid;
         this.x = x;
         this.y = y;
         this.z = z;
@@ -34,7 +35,7 @@ public class ImmutableLocation implements Serializable {
     }
 
     public ImmutableLocation(Location location) {
-        this.worldName = location.getWorld().getName();
+        this.worldUuid = location.getWorld().getUID();
         this.x = location.getX();
         this.y = location.getY();
         this.z = location.getZ();
@@ -48,7 +49,7 @@ public class ImmutableLocation implements Serializable {
      * @return ImmutableLocation
      */
     public Location getLocation(){
-        World world = Bukkit.getWorld(worldName);
+        World world = Bukkit.getWorld(worldUuid);
 
         if (world == null)
             return null;

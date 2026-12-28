@@ -1,6 +1,7 @@
 package net.outmoded.outmodedEngine.database;
 
 import net.outmoded.outmodedEngine.live.Model;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Iterator;
@@ -30,13 +31,14 @@ public class DatabaseManager {
         Database.getInstance().removeModel(uuid);
     }
 
-    public List<Database.ModelData> getModelDataInChunk(long chunkId){
+    public List<Database.ModelData> getModelDataInChunk(String chunkId){
        return Database.getInstance().getModelsInChunk(chunkId);
     }
 
 
     /**
      * used to register callbacks for model loading
+     * NOT run async
      * @param callback
      */
     public void registerCallback(@NotNull ModelUnloadCallback callback){
@@ -45,6 +47,7 @@ public class DatabaseManager {
 
     /**
      * used to register callbacks for model loading
+     * NOT run async
      * @param callback
      */
     public void registerCallback(@NotNull ModelLoadCallback callback){
@@ -59,15 +62,17 @@ public class DatabaseManager {
         unloadCallbacks.remove(callback);
     }
 
-    private void triggerLoadListeners(){
+    @ApiStatus.Internal
+    public void triggerLoadListeners(Database.ModelData modelData){
         Iterator<ModelLoadCallback> snapshot = loadCallbacks.iterator();
 
         snapshot.forEachRemaining(callback -> {
-            callback.event(null);
+            callback.event(modelData);
         });
     }
 
-    private void triggerUnloadListeners(){
+    @ApiStatus.Internal
+    public void triggerUnloadListeners(){
         Iterator<ModelUnloadCallback> snapshot = unloadCallbacks.iterator();
 
         snapshot.forEachRemaining(callback -> {
