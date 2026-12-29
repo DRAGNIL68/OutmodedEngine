@@ -2,18 +2,24 @@ package net.outmoded.outmodedEngine.live;
 
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.outmoded.outmodedEngine.OutmodedEngine;
+import net.outmoded.outmodedEngine.database.Database;
+import net.outmoded.outmodedEngine.database.ModelLoadCallback;
+import net.outmoded.outmodedEngine.database.ModelUnloadCallback;
 import net.outmoded.outmodedEngine.defaultformats.blockbench.live.BBModel;
 import org.apache.logging.log4j.util.InternalApi;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Iterator;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class ModelManager {
-    private final ConcurrentHashMap<UUID, BBModel> modelHashMap = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<UUID, Model> modelHashMap = new ConcurrentHashMap<>();
 
 
     private ModelManager() {
@@ -55,13 +61,16 @@ public final class ModelManager {
 
     }
 
-    public void registerModel(@NotNull("model cannot be null") BBModel model){
-
+    public void registerModel(@NotNull("model cannot be null") Model model){
         modelHashMap.put(model.getUuid(), model);
+        triggerRegisteredListeners(model);
     }
 
-    public boolean registerModelIfAbsent(@NotNull("model cannot be null") BBModel model){
-        return modelHashMap.putIfAbsent(model.getUuid(), model) != null;
+    public boolean registerModelIfAbsent(@NotNull("model cannot be null") Model model){
+        boolean b = modelHashMap.putIfAbsent(model.getUuid(), model) == null;
+        if (b)
+            triggerRegisteredListeners(model);
+        return b;
     }
 
     private ConcurrentLinkedQueue<UUID> queue = new ConcurrentLinkedQueue<>();
@@ -78,7 +87,9 @@ public final class ModelManager {
      */
     private void queueFreeExecute(){
         while (queue.peek() != null){
+            UUID uuid = queue.peek();
             modelHashMap.remove(queue.poll()); // removes uuid from hashmap
+            triggerDestroyedListeners(uuid);
         }
     }
 
@@ -87,11 +98,11 @@ public final class ModelManager {
         return modelHashMap.containsKey(uuid);
     }
 
-    public BBModel getModel(UUID uuid){
+    public Model getModel(UUID uuid){
         return modelHashMap.get(uuid);
     }
 
-    public ConcurrentHashMap<UUID, BBModel> getModels(){
+    public ConcurrentHashMap<UUID, Model> getModels(){
         return new ConcurrentHashMap<>(modelHashMap);
     }
 
@@ -104,5 +115,46 @@ public final class ModelManager {
             model.getRenderHandler().render(model);
         }
     }
+    // registered callback
+    CopyOnWriteArrayList<ModelRegisteredCallback> modelRegisteredCallbacks = new CopyOnWriteArrayList<>();
+
+    public void registerCallback(@NotNull ModelRegisteredCallback callback){
+        modelRegisteredCallbacks.add(callback);
+    }
+
+    public void removeCallback(@NotNull ModelRegisteredCallback callback){
+        modelRegisteredCallbacks.remove(callback);
+    }
+
+    @ApiStatus.Internal
+    public void triggerRegisteredListeners(Model model){
+        Iterator<ModelRegisteredCallback> snapshot = modelRegisteredCallbacks.iterator();
+
+        snapshot.forEachRemaining(callback -> {
+            callback.event(model);
+        });
+    }
+
+    // destroyed callback
+
+    CopyOnWriteArrayList<ModelDestroyedCallback> modelDestroyedCallbacks = new CopyOnWriteArrayList<>();
+
+    public void registerCallback(@NotNull ModelDestroyedCallback callback){
+        modelDestroyedCallbacks.add(callback);
+    }
+
+    public void removeCallback(@NotNull ModelDestroyedCallback callback){
+        modelDestroyedCallbacks.remove(callback);
+    }
+
+    @ApiStatus.Internal
+    public void triggerDestroyedListeners(UUID modelUuid){
+        Iterator<ModelDestroyedCallback> snapshot = modelDestroyedCallbacks.iterator();
+
+        snapshot.forEachRemaining(callback -> {
+            callback.event(modelUuid);
+        });
+    }
+
 
 }
