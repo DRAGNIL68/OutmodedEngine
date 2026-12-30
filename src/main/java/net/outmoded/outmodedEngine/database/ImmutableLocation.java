@@ -56,4 +56,16 @@ public class ImmutableLocation implements Serializable {
 
         return new Location(world, x, y, z, pitch, yaw);
     }
+
+    public ImmutableLocation updateWorld(UUID worldUuid){
+        return new ImmutableLocation(worldUuid, x, y, z, pitch, yaw);
+    }
+
+    public ImmutableLocation updateLocation(int x, int y, int z){
+        return new ImmutableLocation(worldUuid, x, y, z, pitch, yaw);
+    }
+
+    public ImmutableLocation updateLocation(int x, int y, int z, float pitch, float yaw){
+        return new ImmutableLocation(worldUuid, x, y, z, pitch, yaw);
+    }
 }

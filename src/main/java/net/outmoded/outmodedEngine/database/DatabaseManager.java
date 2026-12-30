@@ -4,14 +4,16 @@ import net.outmoded.outmodedEngine.live.Model;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
+import java.lang.ref.WeakReference;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class DatabaseManager {
     CopyOnWriteArrayList<ModelLoadCallback> loadCallbacks = new CopyOnWriteArrayList<>();
-    CopyOnWriteArrayList<ModelUnloadCallback> unloadCallbacks = new CopyOnWriteArrayList<>();
+    ConcurrentHashMap<String, List<WeakReference<Model>>> chunkRef = new ConcurrentHashMap<>();
 
     private DatabaseManager() {}
 
@@ -41,15 +43,6 @@ public class DatabaseManager {
      * NOT run async
      * @param callback
      */
-    public void registerCallback(@NotNull ModelUnloadCallback callback){
-        unloadCallbacks.add(callback);
-    }
-
-    /**
-     * used to register callbacks for model loading
-     * NOT run async
-     * @param callback
-     */
     public void registerCallback(@NotNull ModelLoadCallback callback){
         loadCallbacks.add(callback);
     }
@@ -58,9 +51,6 @@ public class DatabaseManager {
         loadCallbacks.remove(callback);
     }
 
-    public void removeCallback(@NotNull ModelUnloadCallback callback){
-        unloadCallbacks.remove(callback);
-    }
 
     @ApiStatus.Internal
     public void triggerLoadListeners(Database.ModelData modelData){
@@ -68,15 +58,6 @@ public class DatabaseManager {
 
         snapshot.forEachRemaining(callback -> {
             callback.event(modelData);
-        });
-    }
-
-    @ApiStatus.Internal
-    public void triggerUnloadListeners(){
-        Iterator<ModelUnloadCallback> snapshot = unloadCallbacks.iterator();
-
-        snapshot.forEachRemaining(callback -> {
-            callback.event(null);
         });
     }
 }
