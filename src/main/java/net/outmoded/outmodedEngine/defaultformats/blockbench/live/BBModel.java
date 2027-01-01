@@ -9,6 +9,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import net.outmoded.outmodedEngine.Co;
 import net.outmoded.outmodedEngine.config.Config;
+import net.outmoded.outmodedEngine.database.ImmutableLocation;
 import net.outmoded.outmodedEngine.defaultformats.blockbench.BBModelTemplate;
 import net.outmoded.outmodedEngine.defaultformats.blockbench.VariantTemplate;
 import net.outmoded.outmodedEngine.live.*;
@@ -36,7 +37,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 // if not well it does not exist, well it does not matter
 public class BBModel implements Model{
     private final UUID uuid;
-    public volatile Location location;
+    public volatile ImmutableLocation location;
     private final NamespacedKey modelTemplateKey;
     private final RenderHandler renderHandler;
 
@@ -48,7 +49,7 @@ public class BBModel implements Model{
 
     private CopyOnWriteArrayList<Player> hiddenList = new CopyOnWriteArrayList<>(); // if player is in list they cant see this model
 
-    public BBModel(@NotNull UUID uuid, @NotNull NamespacedKey modelTemplate, @NotNull Location location) {
+    public BBModel(@NotNull UUID uuid, @NotNull NamespacedKey modelTemplate, @NotNull ImmutableLocation location) {
         this.uuid = uuid;
         this.modelTemplateKey = modelTemplate;
         this.location = location;
@@ -87,8 +88,8 @@ public class BBModel implements Model{
         return currentVariant;
     }
 
-    public void setLocation(@NotNull Location location) {
-        this.location = location.clone();
+    public void setLocation(@NotNull ImmutableLocation location) {
+        this.location = location;
     }
 
     @Override
@@ -120,7 +121,7 @@ public class BBModel implements Model{
     spawns the models visuals in game
      */
     @Override
-    public void spawn(Location location) {
+    public void spawn() {
 
         if (!ModelTemplateManager.getInstance().hasModelTemplate(modelTemplateKey)){
             throw new IllegalArgumentException("modelTemplate does not exist");
@@ -136,7 +137,7 @@ public class BBModel implements Model{
             int id = PacketUtils.getNextId();
             WrapperPlayServerSpawnEntity serverSpawnEntity = new PacketBuilder.Entity(EntityTypes.ITEM_DISPLAY)
                     .entityId(id)
-                    .location(new Vector3d(location.getX(), location.getY(), location.getZ()))
+                    .location(new Vector3d(location.x, location.y, location.z))
                     .build();
 
             Quaternionf qf = nodeTemplate.getLeftRotation();
@@ -182,8 +183,8 @@ public class BBModel implements Model{
      * can be used async just don't touch the world stuff
      */
 
-    public @NonNull Location getLocation() {
-        return location.clone();
+    public @NonNull ImmutableLocation getLocation() {
+        return location;
     }
 
 

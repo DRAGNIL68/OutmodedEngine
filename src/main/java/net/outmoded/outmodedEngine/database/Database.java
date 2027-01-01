@@ -1,22 +1,17 @@
 package net.outmoded.outmodedEngine.database;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import net.outmoded.outmodedEngine.Co;
 import net.outmoded.outmodedEngine.OutmodedEngine;
 import net.outmoded.outmodedEngine.live.Model;
 import net.outmoded.outmodedEngine.template.TemplateUtils;
+import org.apache.maven.model.License;
 import org.bukkit.*;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.persistence.PersistentDataContainer;
-import org.jetbrains.annotations.NotNull;
 
-import java.io.ByteArrayInputStream;
+import org.jetbrains.annotations.NotNull;
 import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.lang.ref.Reference;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +19,6 @@ import java.util.UUID;
 
 // this is a singleton as there is exactly ZERO reason for it not to be
 public class Database {
-
     //NOTE all database calls must have an async block using connection as the lock
     private Connection connection;
     private final Object syncLock = new Object();
@@ -215,12 +209,12 @@ public class Database {
         public static ModelData toModelData(@NotNull("passed model is null") Model model){
             ModelData data = new ModelData();
 
-            Chunk chunk = model.getLocation().getChunk();
+            long chunkKey = model.getLocation().getChunkKey();
 
             data.uuid = model.getUuid();
             data.templateKey = model.getTemplateKey();
-            data.location = new ImmutableLocation(model.getLocation());
-            data.chunkId = chunk.getWorld().getUID()+":"+chunk.getChunkKey();
+            data.location = model.getLocation();
+            data.chunkId = model.getLocation().worldUuid+":"+chunkKey;
 
             return data;
         }

@@ -3,13 +3,14 @@ package net.outmoded.outmodedEngine.database;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
 
 import java.io.Serializable;
 import java.util.UUID;
 
-public class ImmutableLocation implements Serializable {
+public class ImmutableLocation {
     public final UUID worldUuid;
     public final double x;
     public final double y;
@@ -34,7 +35,7 @@ public class ImmutableLocation implements Serializable {
         this.yaw = yaw;
     }
 
-    public ImmutableLocation(Location location) {
+    private ImmutableLocation(Location location) {
         this.worldUuid = location.getWorld().getUID();
         this.x = location.getX();
         this.y = location.getY();
@@ -67,5 +68,18 @@ public class ImmutableLocation implements Serializable {
 
     public ImmutableLocation updateLocation(int x, int y, int z, float pitch, float yaw){
         return new ImmutableLocation(worldUuid, x, y, z, pitch, yaw);
+    }
+
+    public static ImmutableLocation of(Location location){
+        return new ImmutableLocation(location);
+    }
+
+    public long getChunkKey(){
+        return chunkKey(this);
+    }
+
+    // exactly the same as bukkit but changed to work with ImmutableLocation
+    public static long chunkKey(ImmutableLocation location){
+        return Chunk.getChunkKey((int) Math.floor(location.x) >> 4, (int) Math.floor(location.z) >> 4);
     }
 }

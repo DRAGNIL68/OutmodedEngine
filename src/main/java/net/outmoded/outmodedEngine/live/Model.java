@@ -1,6 +1,7 @@
 package net.outmoded.outmodedEngine.live;
 
 import com.google.common.collect.ImmutableMap;
+import net.outmoded.outmodedEngine.database.ImmutableLocation;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.NotNull;
@@ -11,9 +12,9 @@ public interface Model {
 
     public @NotNull UUID getUuid();
 
-    public @NotNull Location getLocation();
+    public @NotNull ImmutableLocation getLocation();
 
-    public void setLocation(@NotNull Location location);
+    public void setLocation(@NotNull ImmutableLocation location);
 
     public @NotNull RenderHandler getRenderHandler();
 
@@ -33,7 +34,7 @@ public interface Model {
      * and also deals with spawning in packet displays etc.
      * REMEMBER TO REGISTER FIRST
      */
-    public void spawn(Location location);
+    public void spawn();
 
     /**
      * called before the model is destroyed

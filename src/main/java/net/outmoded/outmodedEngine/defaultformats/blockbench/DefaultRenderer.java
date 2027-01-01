@@ -5,6 +5,7 @@ import com.github.retrooper.packetevents.util.Quaternion4f;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnEntity;
+import net.outmoded.outmodedEngine.database.ImmutableLocation;
 import net.outmoded.outmodedEngine.live.BoneRenderer;
 import net.outmoded.outmodedEngine.live.Model;
 import net.outmoded.outmodedEngine.live.Node;
@@ -34,14 +35,14 @@ public class DefaultRenderer implements BoneRenderer {
     // an example of how to render bones
     @Override
     public void process(NodeTemplate nodeTemplate, Node node, Model model) {
-        Location location = model.getLocation();
+        ImmutableLocation location = model.getLocation();
 
         List<Player> list = new ArrayList<>(Bukkit.getOnlinePlayers());
 
 
         WrapperPlayServerSpawnEntity serverSpawnEntity = new PacketBuilder.Entity(EntityTypes.ITEM_DISPLAY)
                 .entityId(id)
-                .location(new Vector3d(location.getX(), location.getY(), location.getZ()))
+                .location(new Vector3d(location.x, location.y, location.z))
                 .build();
 
         Quaternionf qf = nodeTemplate.getLeftRotation();
